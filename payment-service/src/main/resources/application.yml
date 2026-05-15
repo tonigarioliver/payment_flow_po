@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+payment:
+  queue:
+    delay-seconds: 10
+  scheduler:
+    fixed-rate: 10000
+  callback:
+    base-url: http://localhost:8081
+
+logging:
+  level:
+    com.payment.service: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

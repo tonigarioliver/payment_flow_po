@@ -1,0 +1,32 @@
+# IntelliJ
+.idea/
+*.iml
+*.iws
+out/
+
+# Maven
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test coverage
+**/jacoco.exec
+**/build/
+
+# Local env/config
+.env
+*.local.yml
+
+# Others
+*.swp
+*.swo
+
+# Ignore all files and folders in .idea
+# (already present, kept for clarity)
+.idea/

@@ -1,0 +1,38 @@
+services:
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    container_name: payment-service
+    ports:
+      - "8080:8080"
+    networks:
+      - payment-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health || exit 0"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  payment-executor-service:
+    build:
+      context: .
+      dockerfile: payment-executor-service/Dockerfile
+    container_name: payment-executor-service
+    ports:
+      - "8081:8081"
+    networks:
+      - payment-network
+    depends_on:
+      - payment-service
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health || exit 0"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  payment-network:
+    driver: bridge
