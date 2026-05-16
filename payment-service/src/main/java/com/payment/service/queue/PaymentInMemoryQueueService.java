@@ -4,62 +4,52 @@ import com.payment.service.model.QueuedPayment;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.Objects;
+import java.util.concurrent.DelayQueue;
+import java.util.stream.Stream;
 
 /**
  * Thread-safe in-memory queue for delayed payment processing.
- * Uses ConcurrentLinkedQueue for lock-free concurrent access.
- * Returns immutable snapshots from drainExpired() to prevent external mutation.
+ * Uses DelayQueue for atomic enqueue/dequeue with native TTL support.
+ * poll() only returns expired payments — non-expired entries are never touched.
  */
 @Slf4j
 @Component
 public class PaymentInMemoryQueueService {
 
-    private final ConcurrentLinkedQueue<QueuedPayment> queue = new ConcurrentLinkedQueue<>();
+    private final DelayQueue<QueuedPayment> queue = new DelayQueue<>();
 
     /**
-     * Enqueues a payment for delayed processing.
+     * Atomically enqueues a payment for delayed processing.
      */
     public void enqueue(final QueuedPayment payment) {
-        queue.add(payment);
+        this.queue.put(payment);
         log.info("[QUEUE] Enqueued payment={} | scenarioType={} | availableAt={} | queueSize={}",
-                payment.paymentId(), payment.scenarioType(), payment.availableAt(), queue.size());
+                payment.paymentId(), payment.scenarioType(), payment.availableAt(), this.queue.size());
     }
 
     /**
-     * Drains all payments whose TTL has expired (availableAt is in the past).
-     * Non-expired entries are re-enqueued untouched.
+     * Atomically drains all payments whose TTL has expired.
+     * Non-expired entries are never moved or touched.
      * Returns an unmodifiable snapshot of the expired entries.
      */
     public List<QueuedPayment> drainExpired() {
-        var expired = new ArrayList<QueuedPayment>();
-        var remaining = new ArrayList<QueuedPayment>();
 
-        QueuedPayment payment;
-        while ((payment = queue.poll()) != null) {
-            if (payment.isAvailableForProcessing()) {
-                expired.add(payment);
-                log.info("[QUEUE] Payment={} TTL expired, ready for processing", payment.paymentId());
-            } else {
-                remaining.add(payment);
-                log.debug("[QUEUE] Payment={} TTL not expired, re-queuing | availableAt={}",
-                        payment.paymentId(), payment.availableAt());
-            }
-        }
+        final List<QueuedPayment> expired = Stream.generate(this.queue::poll)
+                .takeWhile(Objects::nonNull)
+                .toList();
 
-        remaining.forEach(queue::add);
 
         if (!expired.isEmpty()) {
             log.info("[QUEUE] Drained {} expired payments | {} remaining in queue",
-                    expired.size(), remaining.size());
+                    expired.size(), this.queue.size());
         }
 
-        return List.copyOf(expired);
+        return expired;
     }
 
     public int size() {
-        return queue.size();
+        return this.queue.size();
     }
 }

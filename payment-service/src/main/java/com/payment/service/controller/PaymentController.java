@@ -2,7 +2,6 @@ package com.payment.service.controller;
 
 import com.payment.commons.dto.CreatePaymentRequest;
 import com.payment.commons.dto.CreatePaymentResponse;
-import com.payment.service.model.PaymentProcessingResult;
 import com.payment.service.service.PaymentProcessingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,15 +25,9 @@ public class PaymentController {
         log.info("[CONTROLLER] Received POST /payments | paymentId={} | callbackUrl={}",
                 request.paymentId(), request.callbackUrl());
 
-        final var result = processingService.processPayment(request);
-        final var response = new CreatePaymentResponse(result.paymentId(), result.accepted(), result.message());
+        final var response = processingService.processPayment(request);
 
-        if (!result.accepted()) {
-            log.warn("[CONTROLLER] Returning HTTP 503 for paymentId={}", request.paymentId());
-            return ResponseEntity.status(503).body(response);
-        }
-
-        log.info("[CONTROLLER] Returning HTTP 200 for paymentId={}", request.paymentId());
-        return ResponseEntity.ok(response);
+        log.info("[CONTROLLER] Returning HTTP 202 for paymentId={}", request.paymentId());
+        return ResponseEntity.accepted().body(response);
     }
 }

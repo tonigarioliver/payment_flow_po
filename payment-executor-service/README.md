@@ -1,5 +1,7 @@
 # payment-executor-service
 
+**Java version required: 25 (see parent pom.xml)**
+
 Internal business application that initiates and tracks payments.
 
 ## APIs
@@ -52,12 +54,25 @@ Receives callbacks from payment-service. Updates the payment attempt status.
 
 ```
 com.payment.executor
-├── controller/    — REST endpoints (payment + callback)
-├── service/       — Orchestration and callback processing
-├── repository/    — Spring Data JPA repositories
-├── entity/        — JPA entities
-├── client/        — HTTP Interface Client for payment-service
-├── converter/     — Spring Converter implementations
-├── config/        — Configuration classes
-└── dto/           — Response DTOs
+├── client/
+├── config/
+├── controller/
+├── converter/
+├── dto/
+├── entity/
+├── repository/
+├── service/
+└── PaymentExecutorServiceApplication.java
 ```
+
+## H2 Console and Healthcheck
+
+- The H2 console is available at `http://localhost:8081/h2-console`.
+- Remote access is enabled with `spring.h2.console.settings.web-allow-others: true`.
+- The `/actuator/health` endpoint is exposed and used by Docker to check service health.
+- The final image must have `curl` installed for the healthcheck to work.
+
+## Troubleshooting
+
+- If the container appears as `unhealthy`, check that `/actuator/health` responds correctly and that `curl` is available in the image.
+- If the H2 console rejects connections, ensure `web-allow-others: true` is set and access from `http://localhost:8081/h2-console`.

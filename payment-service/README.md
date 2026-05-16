@@ -1,5 +1,7 @@
 # payment-service
 
+**Java version required: 25 (see parent pom.xml)**
+
 Simulates an unreliable external payment provider.
 
 ## API
@@ -47,13 +49,32 @@ Accepts or rejects payments based on a cyclic state machine.
 
 ```
 com.payment.service
-├── controller/    — REST endpoints
-├── service/       — Business logic
-├── scheduler/     — Scheduled payment processing
-├── client/        — HTTP Interface Client for callbacks
-├── queue/         — ConcurrentLinkedQueue wrapper
-├── state/         — Cyclic state machine
-├── converter/     — Spring Converter implementations
-├── config/        — Configuration classes
-└── model/         — Internal domain models
+├── config/
+│   └── RestClientConfig.java
+├── controller/
+│   ├── GlobalExceptionHandler.java
+│   └── PaymentController.java
+├── model/
+│   ├── PaymentProcessingResult.java
+│   ├── QueuedPayment.java
+│   └── exception/
+│       └── PaymentServiceUnavailableException.java
+├── queue/
+│   └── PaymentInMemoryQueueService.java
+├── scheduler/
+│   └── PaymentProcessingScheduler.java
+├── service/
+├── state/
+│   ├── PaymentScenarioStateMachine.java
+│   └── ScenarioState.java
+└── PaymentServiceApplication.java
 ```
+
+## Healthcheck and Actuator
+
+- The `/actuator/health` endpoint is exposed by Spring Boot Actuator and used by Docker to check service health.
+- The final image must have `curl` installed for the healthcheck to work.
+
+## Troubleshooting
+
+- If the container appears as `unhealthy`, check that `/actuator/health` responds correctly and that `curl` is available in the image.

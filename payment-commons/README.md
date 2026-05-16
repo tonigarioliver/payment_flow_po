@@ -1,5 +1,7 @@
 # payment-commons
 
+**Java version required: 25 (see parent pom.xml)**
+
 Shared library module — NOT executable.
 
 ## Contents
@@ -12,10 +14,14 @@ Shared library module — NOT executable.
 ```
 com.payment.commons
 ├── dto/
-│   ├── CreatePaymentRequest
-│   ├── CreatePaymentResponse
-│   └── PaymentCallbackRequest
+│   ├── CreatePaymentRequest.java
+│   ├── CreatePaymentResponse.java
+│   └── PaymentCallbackRequest.java
 └── enums/
-    ├── PaymentStatus
-    └── PaymentScenarioType
+    ├── PaymentScenarioType.java
+    └── PaymentStatus.java
 ```
+
+## Notas
+
+- Este módulo es solo una librería, pero requiere Java 25 y es compartido por los servicios principales (Spring Boot 4.0.6).

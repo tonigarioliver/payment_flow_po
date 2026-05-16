@@ -9,10 +9,10 @@ services:
     networks:
       - payment-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health || exit 0"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 15
       start_period: 30s
 
   payment-executor-service:
@@ -22,15 +22,17 @@ services:
     container_name: payment-executor-service
     ports:
       - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
     networks:
       - payment-network
     depends_on:
       - payment-service
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health || exit 0"]
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 15
       start_period: 30s
 
 networks:

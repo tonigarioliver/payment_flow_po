@@ -1,0 +1,6 @@
+payment:
+  service:
+    base-url: http://localhost:8080
+  callback:
+    url: http://localhost:8081/callbacks/payments
+

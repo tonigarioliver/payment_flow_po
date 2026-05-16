@@ -1,5 +1,7 @@
 # Payment Flow — Asynchronous Payment Integration PoC
 
+**Java version required: 25 (see parent pom.xml)**
+
 ## Architecture
 
 ```
@@ -67,6 +69,27 @@ docker compose up --build
 # Stop services
 docker compose down
 ```
+
+## Docker Healthcheck and Actuator
+
+- Services use a Docker healthcheck based on `curl` to the `/actuator/health` endpoint.
+- The final image must have `curl` installed (already included in the current build).
+- The `/actuator/health` endpoint is exposed by Spring Boot Actuator and lets Docker know when the service is ready.
+
+## H2 Console Access
+
+- The `payment-executor-service` module exposes the H2 console at `http://localhost:8081/h2-console`.
+- Remote access is enabled with the property `spring.h2.console.settings.web-allow-others: true`.
+
+## Troubleshooting
+
+- **Unhealthy containers:**
+  - Make sure the image has `curl` installed.
+  - Ensure `/actuator/health` is exposed and accessible.
+  - Check that the healthcheck in `docker-compose.yml` uses the correct format (`CMD`, not `CMD-SHELL`).
+- **H2 Console rejects connections:**
+  - Make sure `web-allow-others: true` is set in the configuration.
+  - Access from `http://localhost:8081/h2-console`.
 
 ## curl Examples
 

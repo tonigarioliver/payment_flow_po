@@ -1,0 +1,6 @@
+payment:
+  service:
+    base-url: http://payment-service:8080
+  callback:
+    url: http://payment-executor-service:8081/callbacks/payments
+
